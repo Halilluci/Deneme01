@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halilluci</title> 
+    
+    <style>
+        /* CSS Kodları */
+        :root {
+            /* Renk Değişkenleri */
+            --bg-color: #ffc0cb; /* Açık Pembe */
+            --text-color: #333;
+            --highlight-color: #ff69b4; /* Sıcak Pembe */
+            --emoji-color: #e91e63; /* Koyu Pembe */
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color); 
+            text-align: center;
+            overflow: hidden; 
+        }
+
+        /* Metin Alanı Stili - Otomatik geçiş için yüksekliği sabitliyoruz */
+        #metinKapsayici {
+            margin-top: 20px;
+            min-height: 5em; /* Mesajın sığması için yükseklik */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s ease-in-out;
+            opacity: 0; 
+            font-size: 1.5em; 
+            font-weight: bold;
+            color: var(--text-color);
+            z-index: 10;
+            position: relative;
+            line-height: 1.4;
+            transform: translateY(-20px); 
+        }
+        
+        .dil-adi {
+            color: var(--highlight-color);
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        /* --- YÜZEN EMOJİ ANİMASYONU CSS --- */
+        #emojiKapsayici {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .yuzen-emoji {
+            position: absolute;
+            font-size: 2em; 
+            color: var(--emoji-color); 
+            bottom: -50px;
+            opacity: 0;
+            will-change: transform;
+        }
+
+        /* Emoji Yüzme Animasyonu */
+        @keyframes yuzme {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .aktif-emoji {
+            animation: yuzme 10s linear infinite;
+        }
+
+        /* Mobil Cihazlar İçin Ayarlama */
+        @media (max-width: 600px) {
+             #metinKapsayici {
+                font-size: 1.1em;
+                min-height: 4em;
+             }
+             .yuzen-emoji {
+                font-size: 1.5em;
+             }
+        }
+    </style>
+</head>
+<body onload="baslatSurprizi()">
+    
+    <div id="metinKapsayici">
+    </div>
+
+    <div id="emojiKapsayici">
+    </div>
+
+    <script>
+        const metinKapsayici = document.getElementById('metinKapsayici');
+        const emojiKapsayici = document.getElementById('emojiKapsayici');
+        
+        let dilIndex = 0; 
+        
+        // EMOJİLER
+        const emojiler = ['💖', '✨', '🌸', '💘', '💕', '🎈', '🌟', '💞', '❤️', '😊', '😍', '🌹', '💋', '💌', '😘', '💍', '💐', '💓', '⭐', '🎁'];
+        const emojiSayisi = 30;
+        
+        // 7 DİLLİ LİSTE (Sevgi Mesajları - Artık sadece sevgi var)
+        const diller = [
+            { dil: 'Türkçe', mesaj: 'Seni çok seviyorum aşkım' },
+            { dil: 'Rusça', mesaj: 'Я тебя очень люблю, моя любовь' }, // Ya tebya ochen lyublyu, moya lyubov
+            { dil: 'İngilizce', mesaj: 'I love you so much, my love' },
+            { dil: 'İspanyolca', mesaj: 'Te amo mucho, mi amor' },
+            { dil: 'Fransızca', mesaj: 'Je t\'aime tellement, mon amour' },
+            { dil: 'Almanca', mesaj: 'Ich liebe dich so sehr, mein Schatz' },
+            { dil: 'İtalyanca', mesaj: 'Ti amo tanto, amore mio' }
+        ];
+        
+        // Emojileri oluşturan ve başlatan fonksiyon
+        function emojileriOlusturVeBaslat() {
+            for (let i = 0; i < emojiSayisi; i++) {
+                const emojiElement = document.createElement('span');
+                
+                emojiElement.innerHTML = emojiler[i % emojiler.length];
+                emojiElement.classList.add('yuzen-emoji', 'aktif-emoji');
+                
+                // Rastgele konum, süre ve gecikme
+                emojiElement.style.left = `${Math.random() * 100}vw`;
+                const sure = 8 + Math.random() * 4;
+                const gecikme = Math.random() * -10;
+                
+                emojiElement.style.animationDuration = `${sure}s`;
+                emojiElement.style.animationDelay = `${gecikme}s`;
+
+                emojiKapsayici.appendChild(emojiElement);
+            }
+        }
+        
+        // Metni güncelleyen ve dili döndüren fonksiyon
+        function metniGuncelle() {
+            // Mevcut dili al
+            const mevcutDil = diller[dilIndex];
+            
+            // Yeni yalın sevgi metni yapısı
+            const yeniMetin = `
+                <span class="dil-adi">${mevcutDil.dil} 🌍</span><br>
+                "${mevcutDil.mesaj}"
+            `;
+            
+            // Metni geçiş için gizle ve ardından göster
+            metinKapsayici.style.opacity = '0';
+            
+            setTimeout(() => {
+                metinKapsayici.innerHTML = yeniMetin;
+                metinKapsayici.style.opacity = '1';
+            }, 300); 
+            
+
+            // Bir sonraki dile geç (döngüsel)
+            dilIndex = (dilIndex + 1) % diller.length;
+        }
+
+        // Sayfa yüklendiğinde sürprizi başlatan ana fonksiyon
+        function baslatSurprizi() {
+            emojileriOlusturVeBaslat();
+            metniGuncelle(); 
+
+            // Mesajları her 2 saniyede (2000ms) bir güncelle
+            setInterval(metniGuncelle, 2000); 
+        }
+        
+    </script>
+
+</body>
+</html>
